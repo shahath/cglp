@@ -1,0 +1,6 @@
+{
+  "name": "Ceylon Green Life Investment Portal",
+  "description": "Comprehensive Investment and Sales Hierarchy Management Portal for Ceylon Green Life Plantation (Pvt) Ltd, support offline storage, hierarchy tracking, Excel reporting, and receipt printing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,556 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Print Engine Isolator */
+@media print {
+  /* Suppress all main page layout components to avoid consuming space and creating extra pages */
+  aside,
+  header,
+  #app-root-container,
+  div[style*="backdrop-filter"],
+  .print\:hidden {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Reset body and html settings for clean paper rendering */
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 11pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Set the outermost app divs to flow naturally instead of as flexboxes */
+  #root,
+  .min-h-screen,
+  div[class*="min-h-screen"] {
+    height: auto !important;
+    min-height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  /* Completely override the modal backdrop and overlay wrappers so they are in-flow, non-positioned, transparent */
+  .fixed.inset-0,
+  .backdrop-blur-sm,
+  div[role="dialog"],
+  .fixed {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  /* Completely override the maximum height, rounded corners, shadows of the card */
+  .max-w-4xl,
+  div.max-h-\[90vh\],
+  .shadow-2xl,
+  .rounded-2xl {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Force the #print-section to be in normal block flow, taking full screen width */
+  #print-section {
+    display: block !important;
+    visibility: visible !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Neutralize artificial minimum heights on pages during print so they fit standard paper sizes dynamically */
+  #print-section [class*="min-h-"] {
+    min-height: 0 !important;
+    min-height: auto !important;
+  }
+
+  /* Ensure page break rules are strictly enforced and content doesn't break inside elements */
+  thead {
+    display: table-header-group !important;
+  }
+  
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Standard page break for second page */
+  .print\:page-break-before {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  /* Force exactly A4 Paper Size layout during print with zero margin to allow elements full scale alignment */
+  @page {
+    size: A4 portrait !important;
+    margin: 0mm !important;
+  }
+
+  /* Unified A4 Print page container strictly matching physical 210mm x 297mm bounds to prevent 3rd page spillover */
+  .print-page-a4 {
+    width: 210mm !important;
+    height: 296mm !important;
+    max-width: 210mm !important;
+    max-height: 296mm !important;
+    min-height: 296mm !important;
+    margin: 0 auto !important;
+    padding: 10mm 12mm !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    overflow: hidden !important;
+    position: relative !important;
+    background-color: #fafbf7 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+}
+
+/* Force document print preview and print blocks to remain in white paper style even under global dark mode */
+.dark #print-section,
+.dark #print-section .bg-white,
+.dark #print-section div.bg-white,
+.dark #print-section section.bg-white,
+.dark #print-section table,
+.dark #print-section tr,
+.dark #print-section td,
+.dark #print-section th,
+.dark #print-section div,
+.dark #print-section span,
+.dark #print-section p,
+.dark #print-section h1,
+.dark #print-section h2,
+.dark #print-section h3,
+.dark #print-section h4,
+.dark #print-section tbody,
+.dark #print-section thead,
+.dark #print-section strong {
+  background-color: #ffffff !important;
+  color: #0f172a !important; /* text-slate-900 */
+  border-color: #cbd5e1 !important; /* border-slate-300 */
+}
+
+/* Background alert & highlighted segment corrections in print viewport under dark mode */
+.dark #print-section .bg-slate-50,
+.dark #print-section .bg-slate-50\/50,
+.dark #print-section .bg-slate-50\/70,
+.dark #print-section .bg-slate-50\/80,
+.dark #print-section .bg-emerald-50,
+.dark #print-section .bg-emerald-50\/40,
+.dark #print-section .bg-emerald-50\/30 {
+  background-color: #f8fafc !important; /* light slate-50 */
+}
+
+/* Primary text indicator color adjustments under dark mode */
+.dark #print-section .text-emerald-950,
+.dark #print-section .text-emerald-900,
+.dark #print-section .text-emerald-800,
+.dark #print-section .text-emerald-700 {
+  color: #047857 !important; /* emerald-700 */
+}
+
+.dark #print-section .border-emerald-900,
+.dark #print-section .border-emerald-100 {
+  border-color: #047857 !important;
+}
+
+.dark #print-section .text-slate-400,
+.dark #print-section .text-slate-500,
+.dark #print-section .text-slate-600 {
+  color: #64748b !important; /* text-slate-500 */
+}
+
+.dark #print-section .text-red-600 {
+  color: #dc2626 !important; /* red-600 */
+}
+
+.dark #print-section .text-amber-700 {
+  color: #b45309 !important; /* amber-700 */
+}
+
+
+/* Bento Dark Visual Theme Overrides */
+.dark #app-root-container {
+  color: #f4f4f5 !important;
+}
+
+/* Auto-convert standard white / slate boxes to glowing zinc panels */
+.dark #app-root-container .bg-white,
+.dark #app-root-container div.bg-white,
+.dark #app-root-container form.bg-white,
+.dark #app-root-container section.bg-white {
+  background-color: #09090b !important; /* bg-zinc-950 */
+  border-color: #181a1d !important;     /* border-zinc-900 */
+}
+
+/* Sub-card panels */
+.dark #app-root-container .bg-slate-50,
+.dark #app-root-container .bg-gray-50,
+.dark #app-root-container .bg-emerald-50\/40,
+.dark #app-root-container .bg-emerald-50\/50,
+.dark #app-root-container .bg-emerald-100\/40 {
+  background-color: #181a1f !important; /* bg-zinc-900 */
+  border-color: #27272a !important;     /* border-zinc-800 */
+}
+
+/* Global text color corrections for the dark layout */
+.dark #app-root-container .text-slate-900,
+.dark #app-root-container .text-slate-850,
+.dark #app-root-container .text-slate-800,
+.dark #app-root-container .text-slate-700,
+.dark #app-root-container .text-gray-900,
+.dark #app-root-container .text-gray-800,
+.dark #app-root-container .text-zinc-900,
+.dark #app-root-container .text-zinc-850,
+.dark #app-root-container .text-zinc-800 {
+  color: #f4f4f5 !important; /* text-zinc-100 */
+}
+
+.dark #app-root-container .text-slate-600,
+.dark #app-root-container .text-slate-500,
+.dark #app-root-container .text-slate-400,
+.dark #app-root-container .text-gray-600,
+.dark #app-root-container .text-gray-500,
+.dark #app-root-container .text-zinc-600,
+.dark #app-root-container .text-zinc-500 {
+  color: #a1a1aa !important; /* text-zinc-400 */
+}
+
+/* Table header and row borders */
+.dark #app-root-container th {
+  background-color: #111115 !important;
+  color: #d4d4d8 !important;
+  border-color: #18181b !important;
+}
+
+.dark #app-root-container td,
+.dark #app-root-container tr,
+.dark #app-root-container .divide-y > * {
+  border-color: #18181b !important;
+}
+
+.dark #app-root-container border-slate-100,
+.dark #app-root-container .border-slate-100,
+.dark #app-root-container border-slate-200,
+.dark #app-root-container .border-slate-200,
+.dark #app-root-container .border-gray-100,
+.dark #app-root-container .border-gray-200,
+.dark #app-root-container .divide-slate-100 > * {
+  border-color: #27272a !important; /* border-zinc-800 */
+}
+
+/* Sleek inputs, dropdown lists and textareas */
+.dark #app-root-container input,
+.dark #app-root-container select,
+.dark #app-root-container textarea {
+  background-color: #09090b !important;
+  color: #ffffff !important;
+  border-color: #27272a !important;
+}
+
+.dark #app-root-container input:focus,
+.dark #app-root-container select:focus,
+.dark #app-root-container textarea:focus {
+  border-color: #3f3f46 !important;
+  outline: none;
+}
+
+.dark #app-root-container input::placeholder,
+.dark #app-root-container textarea::placeholder {
+  color: #52525b !important; /* text-zinc-600 */
+}
+
+/* Modal and Dialog panels overlay styling */
+.dark div[role="dialog"] .bg-white,
+.dark div[role="dialog"] div.bg-white,
+.dark .fixed.inset-0 .bg-white {
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
+  border-color: #27272a !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Buttons style tune: preserve green actions but tone down white buttons */
+.dark #app-root-container button.bg-white,
+.dark #app-root-container .bg-white.border-slate-200,
+.dark #app-root-container .bg-white.border-gray-300 {
+  background-color: #181a1f !important;
+  color: #f4f4f5 !important;
+  border-color: #27272a !important;
+}
+
+.dark #app-root-container button.bg-white:hover,
+.dark #app-root-container .bg-white.border-slate-200:hover {
+  background-color: #27272a !important;
+  color: #ffffff !important;
+}
+
+/* =========================================================================
+   Bento Light Visual Theme Map Overrides
+   ========================================================================= */
+.light #app-root-container {
+  color: #1e293b !important; /* text-slate-800 */
+}
+
+/* Convert dark panels to polished white slate layouts */
+.light #app-root-container .bg-zinc-950,
+.light #app-root-container div.bg-zinc-950,
+.light #app-root-container section.bg-zinc-950,
+.light #app-root-container .bg-zinc-900,
+.light #app-root-container div.bg-zinc-900,
+.light #app-root-container section.bg-zinc-900 {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important; /* border-slate-200 */
+}
+
+/* In light mode, preserve input elements readable styles */
+.light #app-root-container input,
+.light #app-root-container select,
+.light #app-root-container textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;            /* text-slate-900 */
+  border-color: #cbd5e1 !important;     /* border-slate-300 */
+}
+
+.light #app-root-container input:focus,
+.light #app-root-container select:focus,
+.light #app-root-container textarea:focus {
+  border-color: #059669 !important;     /* border-emerald-600 */
+  outline: none !important;
+}
+
+.light #app-root-container input::placeholder,
+.light #app-root-container textarea::placeholder {
+  color: #94a3b8 !important;            /* placeholder-slate-400 */
+}
+
+/* Dynamic Text Color translations from zinc scale to slate scale */
+.light #app-root-container .text-zinc-100,
+.light #app-root-container .text-zinc-200,
+.light #app-root-container .text-zinc-300,
+.light #app-root-container .text-white,
+.light #app-root-container h1,
+.light #app-root-container h2,
+.light #app-root-container h3,
+.light #app-root-container h4,
+.light #app-root-container h5,
+.light #app-root-container strong {
+  color: #0f172a !important; /* text-slate-900 */
+}
+
+.light #app-root-container .text-zinc-400,
+.light #app-root-container .text-zinc-500,
+.light #app-root-container .text-slate-400 {
+  color: #475569 !important; /* text-slate-600 */
+}
+
+.light #app-root-container .text-zinc-650,
+.light #app-root-container .text-zinc-600 {
+  color: #64748b !important; /* text-slate-500 */
+}
+
+/* Border adjustments */
+.light #app-root-container .border-zinc-800,
+.light #app-root-container .border-zinc-850,
+.light #app-root-container .border-zinc-900,
+.light #app-root-container .border-white\/10,
+.light #app-root-container .divide-zinc-800 > * {
+  border-color: #e2e8f0 !important; /* border-slate-200 */
+}
+
+/* Tabular configurations */
+.light #app-root-container th {
+  background-color: #f8fafc !important; /* bg-slate-50 */
+  color: #475569 !important;            /* text-slate-600 */
+  border-color: #cbd5e1 !important;     /* border-slate-300 */
+}
+
+.light #app-root-container td,
+.light #app-root-container tr {
+  border-color: #e2e8f0 !important;
+}
+
+.light #app-root-container .divide-y > * {
+  border-color: #e2e8f0 !important;
+}
+
+/* Modals overlays */
+.light div[role="dialog"] .bg-white,
+.light div[role="dialog"] div.bg-white,
+.light .fixed.inset-0 .bg-white {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.15) !important;
+}
+
+/* White buttons translation on hover and normal state */
+.light #app-root-container button.bg-white,
+.light #app-root-container .bg-white.border-slate-200,
+.light #app-root-container .bg-white.border-gray-300 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.light #app-root-container button.bg-white:hover,
+.light #app-root-container .bg-white.border-slate-200:hover {
+  background-color: #f1f5f9 !important; /* bg-slate-100 */
+  color: #0f172a !important;
+}
+
+/* Sub-card panel mappings in light mode */
+.light #app-root-container .bg-zinc-800,
+.light #app-root-container .bg-zinc-950/80 {
+  background-color: #f8fafc !important; /* bg-slate-50 */
+  border-color: #cbd5e1 !important;     /* border-slate-350 */
+}
+
+/* Quotation Graph container styling adjustments */
+.light #app-root-container .bg-zinc-950\/70,
+.light #app-root-container .bg-zinc-950\/80,
+.light #app-root-container .bg-slate-50\/20,
+.light #app-root-container .bg-slate-50\/40,
+.light #app-root-container .bg-emerald-50\/40,
+.light #app-root-container .bg-emerald-50\/50,
+.light #app-root-container .bg-emerald-100\/40 {
+  background-color: #f1f5f9 !important; /* slate-100 */
+  border-color: #cbd5e1 !important;
+}
+
+.light #app-root-container .shadow-2xl,
+.light #app-root-container .shadow-xl {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+}
+
+/* =========================================================================
+   Ceylon Green Life Luxury Plantation Premium Redesign Overrides
+   ========================================================================= */
+
+/* High-contrast luxury forest background for dark mode */
+.dark body, 
+.dark .bg-\[\#09090b\], 
+.dark .bg-zinc-950,
+.dark aside.bg-zinc-950,
+.dark #app-root-container .bg-zinc-950 {
+  background-color: #020b04 !important; /* Rich Luxury Deep Forest Black-Green */
+}
+
+/* Premium dark card glowing containers */
+.dark #app-root-container .bg-zinc-900,
+.dark div[role="dialog"] .bg-zinc-950,
+.dark .bg-zinc-900 {
+  background-color: #041207 !important; /* Luxury Dark Forest Card */
+  border-color: #092810 !important;      /* Subtle Deep Emerald Border */
+  box-shadow: 0 10px 30px -10px rgba(1, 71, 19, 0.25) !important;
+}
+
+/* Sub-card panel mappings in dark mode */
+.dark #app-root-container .bg-slate-50,
+.dark #app-root-container .bg-zinc-800,
+.dark #app-root-container .bg-gray-50,
+.dark #app-root-container .bg-emerald-50\/40,
+.dark #app-root-container .bg-emerald-50\/50,
+.dark #app-root-container .bg-emerald-100\/40 {
+  background-color: #071e0c !important; /* Deep Forest Sub-panels */
+  border-color: #0d3c17 !important;     /* Brightened Leaf green border */
+}
+
+/* Brighten essential borders and dividing lines for beautiful structures */
+.dark .border-zinc-900, 
+.dark .border-zinc-800,
+.dark .border-zinc-850,
+.dark .border-white\/10 {
+  border-color: #0b2d13 !important;
+}
+
+/* Focus rings and text-inputs */
+.dark #app-root-container input,
+.dark #app-root-container select,
+.dark #app-root-container textarea {
+  background-color: #020803 !important;
+  color: #f0fdf4 !important;
+  border-color: #0c3315 !important;
+}
+
+.dark #app-root-container input:focus,
+.dark #app-root-container select:focus,
+.dark #app-root-container textarea:focus {
+  border-color: #0da12c !important;
+  box-shadow: 0 0 0 2px rgba(13, 161, 44, 0.2) !important;
+}
+
+/* Polished Green gradient action buttons */
+.btn-premium-green {
+  background: linear-gradient(135deg, #0da12c 0%, #014713 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  border: 1px solid #10b981 !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(1, 71, 19, 0.3) !important;
+}
+
+.btn-premium-green:hover {
+  background: linear-gradient(135deg, #10b981 0%, #036e1f 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(1, 71, 19, 0.45) !important;
+}
+
+/* Custom visual badge indicators */
+.badge-eco-green {
+  background-color: rgba(13, 161, 44, 0.12) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(13, 161, 44, 0.25) !important;
+}
+
+.badge-eco-deep {
+  background-color: rgba(1, 71, 19, 0.2) !important;
+  color: #a7f3d0 !important;
+  border: 1px solid rgba(1, 71, 19, 0.35) !important;
+}
+
+
